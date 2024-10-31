@@ -8,4 +8,6 @@ This project was made for the purpose of Infrastructure as Code, but specificall
 
 * [Overview and Purpose](https://github.com/TekPossible-Systems/tekpossible-ha-devops/wiki/Overview-and-Purpose)
 * [DevSecOps Architecture](https://github.com/TekPossible-Systems/tekpossible-ha-devops/wiki/DevSecOps-Architecture)
+* [Software Repository Architecture](https://github.com/TekPossible-Systems/tekpossible-ha-devops/wiki/Software-Repository-Architecture)
+* [AMI Automation](https://github.com/TekPossible-Systems/tekpossible-ha-devops/wiki/EC2-Image-Builder-Pipeline)
 * [Deployed Infrastructure Architecture](https://github.com/TekPossible-Systems/tekpossible-ha-devops/wiki/Deployed-Infrastructure-Architecture)
