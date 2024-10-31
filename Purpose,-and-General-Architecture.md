@@ -8,7 +8,7 @@ Normally, this could be solved by the shift to using Kubernetes manifests to man
 
 For this project, I wanted to see if I could deploy my own example software, and deploy the infrastructure in a configuration managed way. This means that every single action has a git commit somewhere, as opposed to how my team operates currently. See the Overview and other pages to learn about how I went about accomplishing this. 
 
-# General Architecture Overview
+# General Architecture
 
 In order to accomplish my goal mentioned above, I decided that doing it all in one repo would be a little messy and complicated. I therefore created one repo per component for a total of 4 repos. 
 
@@ -17,5 +17,16 @@ In order to accomplish my goal mentioned above, I decided that doing it all in o
 3. Software Repo - Contains my custom software as well as the install deploy, and eventually build scripts for it. To see this repo, go [here](https://github.com/TekPossible-Systems/tekpossible-ha-software)
 4. DevOps Repo - Houses the CI/CD Pipelines and Repos (on the AWS side of the house) required to automatically deploy the above components. Think of this repo as the connector for the other 3 repos. The repo you are currently viewing is the DevOps repo.
 
-If you look at my code, you might see references to STRATAGEM/GEM or HaPPY. These were both separate private repos and projects, until ~6 months ago I decided to merge them into one project. For the most part, I kept the names. HaPPY is my custom software that I plan to deploy, and STRATAGEM is the infrastructure configuration itself.
+Note: If you look at my code, you might see references to STRATAGEM/GEM or HaPPY. These were both separate private  projects, until ~6 months ago I decided to merge them into one combined project. For the most part, I kept the names. HaPPY is my custom software that I plan to deploy, and STRATAGEM is the infrastructure configuration that I will deploy to/with.
+
+## Technical Configuration Details
+
+Both the DevOps repo, and the Infrastructure repo have some important non CDK native configuration files that I made to help manage config changes in automated pipelines. If you look at those repos, you will see a config folder. Underneath that, you will see a config.json file. 
+
+The config.json file is where most of my non CDK specific configuration changes will go. For example, Let's say I want to the email that my SNS notifications go to for a specific repo/ci pipeline. You can do that in my config.json file instead of having to modify the CDK code in lib/
+
+This becomes especially useful in those automated pipelines I mentioned. One of my pipelines needs to commit a custom AMI ID to the new repo. Instead of changing it in multiple locations, I can write something to change it in one location, the config.json file. 
+The parameters that are in each CDK repo's config,json will be discussed in detail on each repo's specific Wiki entry.  
+
+
  
