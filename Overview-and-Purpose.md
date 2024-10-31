@@ -7,3 +7,14 @@ Ansible is great for configuration automation, but the responsibility is still o
 Normally, this could be solved by the shift to using Kubernetes manifests to manage infrastructure. However, this does require containerization. Even if you are containerize your workflows, if you have a compliance benchmark for your EKS cluster and use self-managed workers, this could still be useful to you.
 
 For this project, I wanted to see if I could deploy my own example software, and deploy the infrastructure in a configuration managed way. This means that every single action has a git commit somewhere, as opposed to how my team operates currently. See the Overview and other pages to learn about how I went about accomplishing this.
+
+# General Architecture Overview
+
+In order to accomplish my goal mentioned above, I decided that doing it all in one repo would be a little messy and complicated. I therefore created one repo per component for a total of 4 repos. 
+
+1. Infrastructure Repo - Houses the CDK Stack for the actual infrastructure (Think VPC, ASGs, ELB, etc.).
+2. AMI Repo - Houses shell scripts and ansible plays/roles to configure the image for the deployed infrastructure.
+3. Software Repo - Contains my custom software as well as the install deploy, and eventually build scripts for it. 
+4. DevOps Repo - Houses the CI/CD Pipelines and Repos (on the AWS side of the house) required to automatically deploy the above components. Think of this repo as the connector for the other 3 repos.
+
+ 
