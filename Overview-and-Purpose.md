@@ -17,4 +17,5 @@ In order to accomplish my goal mentioned above, I decided that doing it all in o
 3. Software Repo - Contains my custom software as well as the install deploy, and eventually build scripts for it. To see this repo, go [here](https://github.com/TekPossible-Systems/tekpossible-ha-software)
 4. DevOps Repo - Houses the CI/CD Pipelines and Repos (on the AWS side of the house) required to automatically deploy the above components. Think of this repo as the connector for the other 3 repos. The repo you are currently viewing is the DevOps repo.
 
+If you look at my code, you might see references to STRATAGEM/GEM or HaPPY. These were both separate private repos and projects, until ~6 months ago I decided to merge them into one project. For the most part, I kept the names. HaPPY is my custom software that I plan to deploy, and STRATAGEM is the infrastructure configuration itself.
  
