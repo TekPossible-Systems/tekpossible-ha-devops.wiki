@@ -8,5 +8,8 @@ One of the most important things that the CDK does in my DevOps repo is this: it
 Codepipeline and Codebuild are used to deploy all of the resources I need to either build the software, make an ami, or deploy my finalized infrastructure. 
 
 The pipeline structure is simple and works a lots like falling dominoes: each pipeline finishes and creates an artifact so sort. The creation of that artifact then triggers the next pipeline. 
+Here is a picture describing the overall architecture of what the devops repo creates, and how the pipelines interlink:
+
+![DEVOPS WORKFLOW DIAGRAM](./img/DevOps-Workflow.png)
 ## Implementation Overview
 ### config.json specifications 
