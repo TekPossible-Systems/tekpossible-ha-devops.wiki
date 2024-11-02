@@ -13,3 +13,40 @@ Here is a picture describing the overall architecture of what the devops repo cr
 ![DEVOPS WORKFLOW DIAGRAM](./img/DevOps-Workflow.png)
 ## Implementation Overview
 ### config.json specifications 
+`{
+    "stack_base_name": "TekPossible-Stratagem",
+    "stack_name": "TekPossible-Stratagem-DevOps",
+    "region": "us-east-2",
+    "infrastructure_site_branches": [
+        "main",
+        "qa",
+        "production"
+    ],
+    "repos": [
+       {
+            "name": "tekpossible-gem-ami",
+            "desc": "TekPossible STRATAGEM Image Repository",
+            "type": "ami",
+            "email_poc": "image-cm@tekpossible.com"
+        },
+        {
+            "name": "tekpossible-gem-software",
+            "desc": "TekPossible STRATAGEM Software Repository",
+            "type": "software",
+            "email_poc": "software-gem@tekpossible.com"
+        },
+        {
+            "name": "tekpossible-gem-infrastructure",
+            "desc": "TekPossible STRATAGEM Infrastructure Repository",
+            "type": "infrastructure",
+            "email_poc": "infrastructure-gem@tekpossible.com"
+        },
+        {
+            "name": "tekpossible-gem-devops-infrastructure",
+            "desc": "TekPossible STRATAGEM DevOps Infrastructure Repository",
+            "type": "devops",
+            "email_poc": "devops-gem@tekpossible.com"
+        }
+    ],
+    "ami_source_image": "ami-078cbc4c2d057c244"
+}`
