@@ -13,7 +13,8 @@ Here is a picture describing the overall architecture of what the devops repo cr
 ![DEVOPS WORKFLOW DIAGRAM](./img/DevOps-Workflow.png)
 ## Implementation Overview
 ### config.json specifications 
-`{
+```
+{
     "stack_base_name": "TekPossible-Stratagem",
     "stack_name": "TekPossible-Stratagem-DevOps",
     "region": "us-east-2",
@@ -49,4 +50,5 @@ Here is a picture describing the overall architecture of what the devops repo cr
         }
     ],
     "ami_source_image": "ami-078cbc4c2d057c244"
-}`
+}
+```
