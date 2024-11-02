@@ -1,1 +1,12 @@
-DevOps Architecture Placeholder
+
+# DevSecOps Architecture
+## General Overview
+The DevOps repo is where I create all of the resources needed to interlink my three repos (software, ami, infrastructure).
+
+One of the most important things that the CDK does in my DevOps repo is this: it creates codecommit repos for the 3 repos I just mentioned. The reason for using codecommit is because it plays very nicely with both IAM Identity Center as well as EC2 Instance Profiles. Both play a critical role in my infrastructure and specifically the DevOps architecture I made.
+
+Codepipeline and Codebuild are used to deploy all of the resources I need to either build the software, make an ami, or deploy my finalized infrastructure. 
+
+The pipeline structure is simple and works a lots like falling dominoes: each pipeline finishes and creates an artifact so sort. The creation of that artifact then triggers the next pipeline. 
+## Implementation Overview
+### config.json specifications 
