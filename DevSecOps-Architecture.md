@@ -62,8 +62,11 @@ Above you is an example config.json file for the DevOps repo. There are many fie
 
 * `infrastructure_site_branches` -> on the repos in the `repos` struct, these are the branches for which CI/CD pipelines are created. When I wrote this, I used main as my development environment, qa as my green (or test) environment, and production as my blue (or ops) environment. Only put branches in this list that you want to spin off a complete infrastructure from. Eventually, I hope to create user specific branches here too, but have not completed the development for that yet.
 
-* `repos` -> A list of repos that you want to create in codecommit for the tekpossible-ha project. There are 4 types of repos that I created and the CDK automation I wrote depends on: 
+* `repos` -> A list of repos that you want to create in codecommit for the tekpossible-ha project. Each repo in the list of repos contains a few fields. `name` is the aws name of the repo - it cannot contain spaces. `desc` is the human readable description of the repo. `email_poc` is the email point of contact for CI/CD pipeline approvals. Finally, `type` is the type of repo that you are going to create. There are 4 types of repos that I created and the CDK automation I wrote depends on: 
      * 'software'  -> This is a software repo. This is for custom software that you want to build/deploy to your custom AMI
      * 'ami' -> This is the repo housing OS compliance and configuration information. Things such as bash and ansible should go here.
      * 'infrastructure' -> This is the repo housing the code to actually deploy EC2 instances and what is considered the real infrastructure that tekpossible ha deploys. It is a CDK repo that will include some bash scripts for instance startup.
      * 'devops' -> This is this repo. It mainly includes all of the pipeline code and miscellaneous components that hook it all together.
+At the moment, there can only be one (thanks Highlander) type of each repo. However, you can create your own buildspecs in codebuild to pull in other repos if you need to. Think of these repos as each being the cornerstone repos that actually need pipelines to deploy attached to them.
+
+* `ami_source_image` -> This is the AMI source image that the EC2 Image Builder pipeline uses as its source. At the moment, this needs to be a x86-64 based RHEL 9.x image. This is because the AMI automation I wrote depends on it being RHEL 9.x. See the AMI specific page for info on EC2 Image Builder and why RHEL. 
