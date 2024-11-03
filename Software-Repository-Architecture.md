@@ -29,3 +29,4 @@ Server Bravo:
 My plan is to write a GUI to handle the status messages published on 8000-8003 as well as turn on/off the servers using 443. I have not done that yet, and have instead just opened the ports for my load balancer.
 
 ## Software Tooling and CI/CD Design
+![Software Pipeline Design](./img/Software-ci-cd-pipeline.png)
