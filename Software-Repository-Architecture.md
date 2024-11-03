@@ -34,5 +34,115 @@ My plan is to write a GUI to handle the status messages published on 8000-8003 a
 Though the code for the CI/CD pipeline is in the devops repo, I wanted to discuss the pipeline here, where I can also go into detail about the tools that the software uses in conjunction with the pipeline. 
 
 ```
-Software workflow code here
+function create_software_workflow(scope: Construct, region_name: string, config: any){
+  // Step 1 - Create IAM Roles needed for the Bucket and Pipeline - The CodeBuild Container will need access to codecommit as well
+  const software_codepipeline_iam_role = new iam.Role(scope, config.stack_name + '-SW-CodePipelineRole', {
+    assumedBy: new iam.CompositePrincipal(
+      new iam.ServicePrincipal("ec2.amazonaws.com"),
+      new iam.ServicePrincipal("codebuild.amazonaws.com"),
+      new iam.ServicePrincipal("codedeploy.amazonaws.com"), 
+      new iam.ServicePrincipal("codecommit.amazonaws.com"),
+      new iam.ServicePrincipal("cloudformation.amazonaws.com"),
+      new iam.ServicePrincipal("sns.amazonaws.com"),
+      new iam.ServicePrincipal("codepipeline.amazonaws.com"),
+      new iam.ServicePrincipal("s3.amazonaws.com"),
+      new iam.ServicePrincipal("ssm.amazonaws.com"),
+    ),
+    roleName: config.stack_name + '-SW-CodePipelineRole'
+
+  });
+  
+  software_codepipeline_iam_role.addManagedPolicy(iam.ManagedPolicy.fromManagedPolicyArn(scope, config.stack_name + "-SW-CodePipelineMP1", "arn:aws:iam::aws:policy/service-role/AWSCodeStarServiceRole"));
+  software_codepipeline_iam_role.addManagedPolicy(iam.ManagedPolicy.fromManagedPolicyArn(scope, config.stack_name + "-SW-CodePipelineMP2", "arn:aws:iam::aws:policy/AmazonS3FullAccess"));
+  software_codepipeline_iam_role.addManagedPolicy(iam.ManagedPolicy.fromManagedPolicyArn(scope, config.stack_name + "-SW-CodePipelineMP3", "arn:aws:iam::aws:policy/AWSCodeCommitFullAccess"));
+  software_codepipeline_iam_role.addManagedPolicy(iam.ManagedPolicy.fromManagedPolicyArn(scope, config.stack_name + "-SW-CodePipelineMP4", "arn:aws:iam::aws:policy/AmazonSSMFullAccess"));
+
+  // Step 2 - Create codepipeline structures and the pipelines
+  var software_pipelines = [] 
+
+  var sns_email = "";
+  config.repos.forEach(function(repo: any){
+    if(repo.type == "software") {
+      sns_email = repo.email_poc;
+    }
+  });
+
+  const software_codepipeline_sns_topic = new sns.Topic(scope, config.stack_name + '-software-codepipeline-sns-topic', {
+    topicName: config.stack_name + '-software-codepipeline-sns-topic',
+    displayName: config.stack_name + "Software Codepipeline SNS Approval"
+  });
+
+  const software_codepipeline_sns_subscription = new sns.Subscription(scope, config.stack_name + "-software-codepipeline-sns-sub", {
+    topic: software_codepipeline_sns_topic,
+    protocol: sns.SubscriptionProtocol.EMAIL,
+    endpoint: sns_email
+  });
+
+  config.infrastructure_site_branches.forEach(function(branch: string) {
+
+    const codepipeline_s3_bucket =  new s3.Bucket(scope, config.stack_name + "-sw-pipeline-storage-" + branch, {
+      versioned: true, 
+      bucketName: config.stack_name.toLowerCase( ) + "-sw-pipeline-storage-" + branch,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+      autoDeleteObjects: true
+    });
+  
+    const software_codepipeline = new codepipeline.Pipeline(scope, config.stack_name + "-SW-Pipeline-" + branch, {
+      pipelineName: config.stack_base_name + "-SW-Pipeline-" + branch,
+      artifactBucket: codepipeline_s3_bucket,
+      restartExecutionOnUpdate: false,
+      role: software_codepipeline_iam_role
+    });
+
+    software_pipelines.push(software_codepipeline);
+
+    const software_pipeline_artifact_src = new codepipeline.Artifact(config.stack_name + "-SW-PipelineArtifactSource-" + branch);
+    const software_pipeline_artifact_out = new codepipeline.Artifact(config.stack_name + "-SW-PipelineArtifactOutput-" + branch);
+
+    // Triggers on codecommit commit to the branch specified in the loop 
+    const software_pipeline_src_action = new codepipeline_actions.CodeCommitSourceAction({
+      repository: __software_repo,
+      actionName: "SourceAction",
+      output: software_pipeline_artifact_src,
+      branch: branch,
+      codeBuildCloneOutput: true
+    });
+  
+    const infra_pipeline_src = software_codepipeline.addStage({
+      stageName: "Source",
+      actions: [software_pipeline_src_action]
+    });
+
+    const infra_pipeline_approval_action = new codepipeline_actions.ManualApprovalAction({
+      actionName: "DeployApproval",
+      notificationTopic: software_codepipeline_sns_topic
+    });
+  
+    const infra_pipeline_approval_stage = software_codepipeline.addStage({
+      stageName: "DeployApproval",
+      actions: [infra_pipeline_approval_action]
+    });
+
+    const software_pipeline_codebuild_pre = new codepipeline_actions.CodeBuildAction({ // Codebuild will build the software code, make it into a tar, and then commit the git tag/tar file the image repo
+      input: software_pipeline_artifact_src,
+      actionName: "CodeBuild",
+      project: new codebuild.PipelineProject(scope, config.stack_name + "-codebuild-sw-pre-" + branch, {
+        environment: {
+          buildImage: codebuild.LinuxBuildImage.AMAZON_LINUX_2_5,
+          computeType: codebuild.ComputeType.SMALL,
+          
+        },
+        role: software_codepipeline_iam_role
+      }),
+      outputs: [software_pipeline_artifact_out]
+    });
+
+    const software_pipeline_codebuild_pre_stage = software_codepipeline.addStage({
+      stageName: "Build",
+      actions: [software_pipeline_codebuild_pre]
+    });
+
+  });
+ 
+}
 ```
