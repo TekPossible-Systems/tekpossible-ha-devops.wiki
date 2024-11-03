@@ -1,1 +1,1 @@
-Placeholder
+![Deployed Infrastructure Diagram](./img/architecture-happy.png)
