@@ -30,3 +30,9 @@ My plan is to write a GUI to handle the status messages published on 8000-8003 a
 
 ## Software Tooling and CI/CD Design
 ![Software Pipeline Design](./img/Software-ci-cd-pipeline.png)
+
+Though the code for the CI/CD pipeline is in the devops repo, I wanted to discuss the pipeline here, where I can also go into detail about the tools that the software uses in conjunction with the pipeline. 
+
+```
+Software workflow code here
+```
