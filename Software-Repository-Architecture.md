@@ -8,8 +8,8 @@ Server Alpha:
 * 443/tcp -> HTTPS for controlling the cluster
 * 8000/tcp -> Software Alpha External Queue Access 1
 * 8001/tcp -> Software Alpha External Queue Access 2
-* 8002/tcp -> Software Bravo External Queue Access 3
-* 8003/tcp -> Software Bravo External Queue Access 4
+* 8002/tcp -> Software Bravo External Queue Access 1
+* 8003/tcp -> Software Bravo External Queue Access 2
 * 9090/tcp -> Redhat Cockpit access for remote server management
 * 10001/tcp -> Server Alpha Internal Status
 * 10002/tcp -> Server Alpha Internal Queue
@@ -20,8 +20,8 @@ Server Bravo:
 * 443/tcp -> HTTPS for controlling the cluster
 * 8000/tcp -> Software Alpha External Queue Access 1
 * 8001/tcp -> Software Alpha External Queue Access 2
-* 8002/tcp -> Software Bravo External Queue Access 3
-* 8003/tcp -> Software Bravo External Queue Access 4
+* 8002/tcp -> Software Bravo External Queue Access 1
+* 8003/tcp -> Software Bravo External Queue Access 2
 * 9090/tcp -> Redhat Cockpit access for remote server management
 * 10003/tcp -> Server Alpha Internal Status
 * 10004/tcp -> Server Alpha Internal Queue
