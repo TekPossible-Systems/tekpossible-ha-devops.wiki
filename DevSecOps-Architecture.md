@@ -101,6 +101,6 @@ export class DevopsStack extends cdk.Stack {
 I broke up the constructor into a few functions:
 1. `create_repos` -> This function creates the codecommit repos specified in config.json. It also creates SSM Parameters for each repo's clone url that we will use. For our DevOps infrastructure, we will use the GRC clone url due to its native integration with IAM.
 2. `create_s3_transition_bucket` -> In order to link the output of the software repo, and the EC2 Image Builder's need for the software TAR file, I needed to create a global s3 bucket. This function does just that, and it also creates an SSM parameter so that I can access the name of the bucket from my AMI repo.
-3. `create_software_workflow` ->
+3. `create_software_workflow` -> This is the software ci/cd pipeline function. Though the CDK code for the pipeline is held here in the devops repo, I will discuss it in the [software architecture](https://github.com/TekPossible-Systems/tekpossible-ha-devops/wiki/Software-Repository-Architecture) page.
 4. `create_image_workflow` ->
 5. `create_infrastructure_workflow` ->
