@@ -96,5 +96,11 @@ export class DevopsStack extends cdk.Stack {
 
   }
 }
-
 ```
+
+I broke up the constructor into a few submethods:
+1. `create_repos` ->
+2. `create_s3_transition_bucket` ->
+3. `create_software_workflow` ->
+4. `create_image_workflow` ->
+5. `create_infrastructure_workflow` ->
