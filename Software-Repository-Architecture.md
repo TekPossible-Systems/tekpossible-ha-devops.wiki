@@ -23,8 +23,8 @@ Server Bravo:
 * 8002/tcp -> Server Bravo External Queue Access 1
 * 8003/tcp -> Server Bravo External Queue Access 2
 * 9090/tcp -> Redhat Cockpit access for remote server management
-* 10003/tcp -> Server Alpha Internal Status
-* 10004/tcp -> Server Alpha Internal Queue
+* 10003/tcp -> Server Bravo Internal Status
+* 10004/tcp -> Server Bravo Internal Queue
 
 My plan is to write a GUI to handle the status messages published on 8000-8003 as well as turn on/off the servers using 443. I have not done that yet, and have instead just opened the ports for my load balancer.
 
