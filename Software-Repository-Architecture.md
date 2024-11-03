@@ -31,7 +31,7 @@ My plan is to write a GUI to handle the status messages published on 8000-8003 a
 ## Software Tooling and CI/CD Design
 ![Software Pipeline Design](./img/Software-ci-cd-pipeline.png)
 
-Though the code for the CI/CD pipeline is in the devops repo, I wanted to discuss the pipeline here, where I can also go into detail about the tools that the software uses in conjunction with the pipeline. 
+Though the code for the CI/CD pipeline is in the devops repo, I wanted to discuss the pipeline here, where I can also go into detail about the tools that the software uses in conjunction with the pipeline. Below is the function that creates the software workflow:
 
 ```
 function create_software_workflow(scope: Construct, region_name: string, config: any){
@@ -146,3 +146,5 @@ function create_software_workflow(scope: Construct, region_name: string, config:
  
 }
 ```
+
+The first thing that this function does is create an IAM role for codepipeline and codebuild to use when it creates its infrastructure. It uses the Codestar service role, and has full access to S3, codecommit and SSM. This is because the pipeline will need access to SSM parameters, it will pull, commit and push to a codecommit repo, and it will copy a TAR file to an s3 bucket. 
