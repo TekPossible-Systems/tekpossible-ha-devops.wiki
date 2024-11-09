@@ -151,7 +151,7 @@ The first thing that this function does is create an IAM role for codepipeline a
 
 The next thing my CDK code does is create a list to hold all of the codepipelines that I create for software. This is because I create a separate codepipeline for each branch. I did it this way because in my architecture, each branch specified in config.json (devops repo) represents a different cloud infrastructure that was deployed and probably requires different approvals. See the picture of the created codepipelines below:
 
-<CODEPIPELINE LISTING PICTURE HERE>
+![CODEPIPELINE SOFTWARE LISTING](./img/software-codepipelines-list.png)
 
 Next, we grab the email listed for the repo as the point of contact. This is because we create a SNS Topic for the software repo and Subscription for that email right below. At the moment, every branch on the software repo has the same poc email. I might change that down the road. 
 
@@ -165,4 +165,6 @@ The following is done for each software pipeline:
 At this point, the TAR file is deployed, and the CI/CD pipeline is completed. The buildspec contents then use git to trigger the next pipeline in the chain, the AMI pipeline.
 Below is a picture of a deployed code pipeline: 
 
-<CP PICTURE HERE>  
+![CODEPIPELINE SOFTWARE STAGES](./img/codepipeline-software.png)
+
+## BUILDSPEC Design
