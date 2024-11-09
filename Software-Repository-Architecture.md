@@ -148,3 +148,21 @@ function create_software_workflow(scope: Construct, region_name: string, config:
 ```
 
 The first thing that this function does is create an IAM role for codepipeline and codebuild to use when it creates its infrastructure. It uses the Codestar service role, and has full access to S3, codecommit and SSM. This is because the pipeline will need access to SSM parameters, it will pull, commit and push to a codecommit repo, and it will copy a TAR file to an s3 bucket. 
+
+The next thing my CDK code does is create a list to hold all of the codepipelines that I create for software. This is because I create a separate codepipeline for each branch. I did it this way because in my architecture, each branch specified in config.json (devops repo) represents a different cloud infrastructure that was deployed and probably requires different approvals. See the picture of the created codepipelines below:
+
+<CODEPIPELINE LISTING PICTURE HERE>
+
+Next, we grab the email listed for the repo as the point of contact. This is because we create a SNS Topic for the software repo and Subscription for that email right below. At the moment, every branch on the software repo has the same poc email. I might change that down the road. 
+
+Now its time to get loopy. I don't like duplicating code, especially when that code is the same except for the name of the objects I would create. That is why I loop over the `infrastructure_site_branches` structure. I create a unique pipeline for each branch. 
+The following is done for each software pipeline:
+* Create a s3 bucket for the pipeline. This is not the bucket that will hold the end results (TAR file with built code), but instead holds the source and outputs of the pipeline besides the TAR fie.
+* Create a codecommit source hook for the pipeline. This will look at whatever branch is selected in the loop as its source branch. 
+* Create a deploy approval step. This will wait for manual intervention (like a change management board for approval) to either approve or deny the continuation of the pipeline. If approved, the pipeline continues on. 
+* The codebuild stage. This stage builds and deploys the code as the end product: the TAR file in the destination S3 bucket. There will be more information about this in the buildspec section.
+
+At this point, the TAR file is deployed, and the CI/CD pipeline is completed. The buildspec contents then use git to trigger the next pipeline in the chain, the AMI pipeline.
+Below is a picture of a deployed code pipeline: 
+
+<CP PICTURE HERE>  
