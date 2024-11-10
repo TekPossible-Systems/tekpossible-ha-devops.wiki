@@ -168,3 +168,35 @@ Below is a picture of a deployed code pipeline:
 ![CODEPIPELINE SOFTWARE STAGES](./img/codepipeline-software.png)
 
 ## BUILDSPEC Design
+Here is my buildspec file:
+```
+version: 0.2
+phases:
+  install:
+    commands:
+      - yum install -y git python3-pip
+      - pip3 install git-remote-codecommit
+      - echo "Bundling up the software"
+      - tar -cvf tekpossible-ha.tar ./*
+      - export CDK_STACK_BASE_NAME_LOWER="tekpossible-stratagem"
+      - export CI_CD_USERNAME="CI/CD TekPossible GEM"
+      - export CI_CD_EMAIL="ci-cd@tekpossible.com"
+      - export CURRENT_BRANCH=$(git branch --show-current)
+      - export SOFTWARE_COMMIT_SHORT=$(git log | git rev-parse --short=12 HEAD)
+      - export SOFTWARE_HASH=$(sha256sum ./tekpossible-ha.tar)
+      - export BUCKET_NAME=$(aws ssm get-parameter --name $CDK_STACK_BASE_NAME_LOWER-s3-bucket --query 'Parameter.Value' | sed 's/"//g')
+      - export IMAGE_REPO_URL=$(aws ssm get-parameter --name $CDK_STACK_BASE_NAME_LOWER-image-repo --query 'Parameter.Value' | sed 's/"//g')
+      - aws s3 cp ./tekpossible-ha.tar s3://$BUCKET_NAME/tekpossible-ha-$SOFTWARE_COMMIT_SHORT.tar
+      - cd /tmp
+      - git config --global credential.helper '!aws codecommit credential-helper $@'
+      - git config --global credential.UseHttpPath true
+      - git clone $IMAGE_REPO_URL
+      - cd /tmp/*ami*
+      - git checkout $CURRENT_BRANCH                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
+      - python3 ./ansible_set.py software_s3_bucket s3://$BUCKET_NAME/tekpossible-ha-$SOFTWARE_COMMIT_SHORT.tar
+      - python3 ./ansible_set.py software_tar_hash $SOFTWARE_HASH
+      - git config --global user.email "$CI_CD_EMAIL"
+      - git config --global user.name "$CI_CD_USERNAME"
+      - git commit -am "Automated CI/CD Commit from Software Repo. Added updated software TAR file location and hash to the AMI repo"
+      - git push
+```
