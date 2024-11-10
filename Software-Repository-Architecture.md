@@ -224,3 +224,5 @@ The install.sh script builds off of the staging.sh script, but installs the soft
 * Unlinks and relinks /opt/tekp-ha/current to point to the current software version under /software/tekp-ha
 * Prints out the current link to show the currently running software version
 * Restarts the tekpossible-ha.service and enables it for automatic start.
+
+Note: The reason that /software/tekp-ha is used as the location for install is because /software is an EFS share that is mounted on all of the servers. I wanted a way that I could easily save off previous versions of software, and switch between them, and EFS seemed like the easiest way to do that live. For production software rollbacks, a git revert on the correct branch (and therefore use of the CI/CD pipelines) would be the longer term way to do that. 
