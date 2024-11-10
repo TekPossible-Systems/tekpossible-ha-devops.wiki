@@ -206,3 +206,21 @@ The first thing I do is prep work such as installing dependencies. I need python
 The reason I decided to use codecommit GRC is because I can authenticate to it with instance profiles, which really saves me some time of generating a SSH key and requiring that SSH key be assigned to an IAM user prior to deploying my code. I wanted to minimize external steps to just making an admin user, and codecommit GRC helped me do that. 
 
 At this point, we start to kick off the next pipeline, the AMI pipeline, by copying the TAR file to the s3 bucket in `BUCKET_NAME`, and clone down the AMI repo. I commit the TAR file location and its hash to my ansible inventory, so that the ansible automation I wrote in the ami repo can stage the software correctly. This is done using the ansible_set.py program in the ami repo. An important thing to note, is that I make sure to commit the TAR file location and the hash to the same branch as the software branch was pushed to. This means that if I am on the main branch on software, the commit will be to the main branch on the ami repo. This is because every branch represents an unique environment and infrastructure deployment.
+
+## Software Staging and Install Programs
+In addition to the CI/CD pipeline, there are 2 tools that are used to either stage the software on the AMI image or install the software when the AMI is deployed as an EC2 instance (ran via the instance's `UserData` field).
+
+The staging.sh script (see the software repo) does the following things:
+* Creates the /opt/staging directory on the local disk. This is so that I can store the software in the AMI image
+* Installs dependencies: python3-pip httpd and mod_ssl as rpms, and flask and pandas as wheel packages. 
+* Creates the tekpossible-ha.service that runs the python3 software I wrote.
+* Creates a /etc/tekpossible-ha-release file that includes the version of the software that was staged.
+* copies the software into the staging folder.
+
+The install.sh script builds off of the staging.sh script, but installs the software completely on the system. Here are the steps it takes:
+* Grabs the latest software version from /etc/tekpossible-ha-release
+* Creates the /software/tekp-ha and /opt/tekp-ha directories
+* Copies all of the software in /opt/staging that was deployed by staging.sh into the /software/tekp-ha directory
+* Unlinks and relinks /opt/tekp-ha/current to point to the current software version under /software/tekp-ha
+* Prints out the current link to show the currently running software version
+* Restarts the tekpossible-ha.service and enables it for automatic start.
